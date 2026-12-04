@@ -462,59 +462,102 @@ html,body {background:#F3ECD8;color:#243743}
   text-align: center !important;
 }
 </style>
-
-<!-- Optional Microsoft Clarity analytics (consent-gated) -->
-<script id="hospice-clarity-analytics">
-(function () {
+<!-- Explorer usage analytics: no session replay or custom visitor identifiers. -->
+<style>
+#hx-analytics-footer{max-width:1000px;margin:0 auto;padding:20px 24px 32px;text-align:center;font:12px/1.55 system-ui,sans-serif;color:#52626a;}
+#hx-analytics-footer details{display:inline-block;max-width:650px;text-align:left;}
+#hx-analytics-footer summary{cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:2px;}
+#hx-analytics-footer a{color:#1e4663;}
+#hx-analytics-footer button{font:inherit;padding:5px 9px;border:1px solid #b9b09d;background:transparent;border-radius:4px;color:#1e4663;}
+@media print{#hx-analytics-footer{display:none;}}
+</style>
+<script id="hx-usage-analytics">
+(() => {
   'use strict';
-  if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
-  const key = 'hospice-explorer-analytics-v1';
-  let choice = null;
-  try { choice = localStorage.getItem(key); } catch (_) {}
-  const optedOut = navigator.globalPrivacyControl === true;
-  let started = false;
+  const domain = 'lu-tian-29840.github.io';
+  const siteId = '46485ddb-3b6e-4ecc-9b9b-3eaee1d4e8e5';
+  const base = '/research-tools/california-hospice/explore/';
+  const pref = 'hx-explorer-analytics-disabled';
+  const tabs = {'research-overview':'Overview',markets:'Hospice markets',providers:'Organizations and care quality',discharges:'Transitions to hospice','data-methods':'Data and sources'};
+  const getTab = () => { const t = new URLSearchParams(location.search).get('tab'); return Object.hasOwn(tabs,t) ? t : 'research-overview'; };
+  const signal = () => navigator.globalPrivacyControl === true || ['1','yes'].includes(String(navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack).toLowerCase());
+  const optedOut = () => { try { return localStorage.getItem(pref)==='1'; } catch { return false; } };
+  const allowed = () => location.protocol==='https:' && location.hostname===domain && location.pathname.startsWith(base) && !signal() && !optedOut();
+  const ready = () => allowed() && typeof window.umami?.track==='function';
+  const safeReferrer = () => { try { return new URL(document.referrer).origin; } catch { return ''; } };
+  function send(tab, name, data, first=false) {
+    if (!ready()) return;
+    try {
+      const result = window.umami.track(p => ({...p, url:base+'?tab='+tab, title:'California Hospice Explorer — '+tabs[tab], referrer:first?safeReferrer():'', ...(name?{name,data}: {})}));
+      if (result && typeof result.catch==='function') result.catch(()=>{});
+    } catch {} // Analytics must never interrupt the explorer.
+  }
+  let tab=getTab(), last=performance.now(), seconds=0, started=false, visible=false;
+  const inForeground = () => document.visibilityState==='visible' && document.hasFocus();
+  function tick() {
+    const now=performance.now();
+    if (visible && started && allowed()) seconds+=Math.min(Math.max(0,(now-last)/1000),2);
+    last=now;
+  }
+  function flush() {
+    const value=Math.round(seconds*10)/10; seconds=0;
+    if (value>0) send(tab,'tab_foreground_time',{tab,seconds:value});
+  }
+  function sync() {
+    tick();
+    const next=getTab();
+    if (next!==tab) { flush(); tab=next; if(started) send(tab); }
+    visible=inForeground();
+    if(!visible) flush();
+  }
   function start() {
-    if (started || optedOut || choice !== 'allow') return;
-    started = true;
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "znypwegepb");
-    window.clarity('consentv2', {ad_Storage:'denied', analytics_Storage:'granted'});
+    if(started || !ready()) return;
+    tab=getTab(); last=performance.now(); visible=inForeground(); started=true;
+    send(tab,null,null,true);
+    setInterval(sync,250);
+    setInterval(()=>{sync();flush();},30000);
+    document.addEventListener('visibilitychange',sync);
+    window.addEventListener('focus',sync);
+    window.addEventListener('blur',()=>{tick();visible=false;flush();});
+    window.addEventListener('pagehide',()=>{tick();flush();visible=false;});
+    window.addEventListener('pageshow',()=>{last=performance.now();sync();});
   }
-  function save(value) {
-    choice = value;
-    try { localStorage.setItem(key, value); } catch (_) {}
+  function load() {
+    if (!allowed()) return;
+    const script=document.createElement('script');
+    script.src='https://cloud.umami.is/script.js'; script.defer=true;
+    script.setAttribute('data-website-id',siteId);
+    script.setAttribute('data-auto-track','false');
+    script.setAttribute('data-domains',domain);
+    script.setAttribute('data-do-not-track','true');
+    script.setAttribute('data-errors','false');
+    script.setAttribute('data-performance','false');
+    script.onload=start;
+    document.head.appendChild(script);
   }
-  if (optedOut) save('decline');
-  start();
-  function setup() {
-    const host = document.createElement('div');
-    host.id = 'hospice-analytics-preferences';
-    host.innerHTML = `<style>
-      #hx-analytics-panel{position:fixed;z-index:10000;right:16px;bottom:48px;width:min(390px,calc(100vw - 32px));padding:16px;background:#FAF5E8;color:#203B2F;border:1px solid #b8b3a4;border-radius:10px;box-shadow:0 4px 18px #0002;font:14px/1.5 system-ui,sans-serif;box-sizing:border-box}
-      #hx-analytics-panel[hidden]{display:none!important} #hx-analytics-panel p{margin:0 0 10px} #hx-analytics-panel a{color:#1E4663;text-decoration:underline} #hx-analytics-panel button,#hx-analytics-settings{font:inherit;color:#203B2F;background:#FAF5E8;border:1px solid #aaa596;border-radius:6px;padding:6px 10px;cursor:pointer} #hx-analytics-settings{position:fixed;right:16px;bottom:10px;z-index:9999;font-size:12px} #hx-analytics-panel button:focus-visible,#hx-analytics-settings:focus-visible{outline:2px solid #1E4663;outline-offset:2px} #hx-analytics-panel button:disabled{opacity:.5;cursor:default} @media print{#hospice-analytics-preferences{display:none!important}}
-      </style><button type="button" id="hx-analytics-settings" aria-controls="hx-analytics-panel" aria-expanded="false">Privacy settings</button><section id="hx-analytics-panel" aria-label="Optional website analytics" data-clarity-mask="true" hidden><p><strong>Optional website analytics</strong></p><p>With your permission, Microsoft Clarity records browsing interactions, including clicks, scrolling, session duration, and pseudonymous browser identifiers, to help improve this research tool. Analytics cookies may recognize returning browsers. The explorer works without analytics.</p><p><a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft privacy statement</a></p><p id="hx-analytics-status" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="hx-analytics-decline">Decline</button><button type="button" id="hx-analytics-allow">Allow analytics</button></div></section>`;
-    document.body.appendChild(host);
-    const panel = host.querySelector('#hx-analytics-panel');
-    const settings = host.querySelector('#hx-analytics-settings');
-    const status = host.querySelector('#hx-analytics-status');
-    const allow = host.querySelector('#hx-analytics-allow');
-    function show(open) { panel.hidden = !open; settings.setAttribute('aria-expanded', String(open)); status.textContent = optedOut ? 'Your browser privacy preference is honored. Analytics are off.' : choice === 'allow' ? 'Analytics are enabled.' : choice === 'decline' ? 'Analytics are off.' : ''; }
-    allow.disabled = optedOut;
-    settings.addEventListener('click', () => show(panel.hidden));
-    allow.addEventListener('click', () => { if (optedOut) return; save('allow'); start(); show(false); });
-    host.querySelector('#hx-analytics-decline').addEventListener('click', () => {
-      save('decline');
-      if (started) {
-        try { window.clarity('consentv2', {ad_Storage:'denied', analytics_Storage:'denied'}); } catch (_) {}
-        location.reload();
-      } else show(false);
-    });
-    show(choice === null && !optedOut);
+  window.hxUsageDownload = function(filename) {
+    const ext=String(filename).toLowerCase().split('.').pop();
+    if(['csv','svg','r','xlsx','pdf','zip'].includes(ext)) send(getTab(),'download_'+ext,{tab:getTab()});
+  };
+  function init() {
+    const control=document.getElementById('hx-analytics-choice');
+    const status=document.getElementById('hx-analytics-status');
+    if(control && status) {
+      const disabled=optedOut();
+      control.textContent=disabled?'Enable analytics':'Disable analytics';
+      status.textContent=signal()?'Your browser privacy preference disables analytics.':disabled?'Analytics is disabled in this browser.':'Analytics is enabled unless blocked by your browser.';
+      control.disabled=signal();
+      control.addEventListener('click',()=>{try{localStorage.setItem(pref,disabled?'0':'1');location.reload();}catch{status.textContent='Your browser could not save this preference; you can use its privacy settings instead.';}});
+    }
+    document.addEventListener('click', e=>{
+      const a=e.target instanceof Element ? e.target.closest('a[href]') : null;
+      if (!a || !/^download\b/i.test(a.textContent.trim())) return;
+      // Source links are recorded as clicks, not as confirmed downloads.
+      send(getTab(),'source_download_link',{tab:getTab()});
+    },true);
+    load();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup, {once:true}); else setup();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
 </script>
 </head>
@@ -928,6 +971,7 @@ function download(text, mime, filename) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = document.createElement("a");
   a.href = url; a.download = filename; a.click();
+  try { window.hxUsageDownload?.(filename); } catch {}
   setTimeout(() => URL.revokeObjectURL(url), 6000);
 }
 function csvDownload(id, rows, meta) {
@@ -2182,5 +2226,13 @@ else {
 }
 } catch(error) { status.fail(error,stage); }
 })();</script>
+<footer id="hx-analytics-footer">
+  <details>
+    <summary>Privacy &amp; analytics</summary>
+    <p>This explorer uses Umami Cloud for cookie-free usage statistics, including page views, approximate location, device and browser type, foreground viewing time and download interactions. Umami uses rotating pseudonymous session identifiers; this site does not assign personal IDs or record session replays. Analytics is not required to use the explorer. <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer">Umami privacy policy</a>.</p>
+    <p id="hx-analytics-status" role="status"></p>
+    <button id="hx-analytics-choice" type="button">Disable analytics</button>
+  </details>
+</footer>
 </body>
 </html>
