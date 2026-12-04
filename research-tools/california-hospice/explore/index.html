@@ -463,14 +463,6 @@ html,body {background:#F3ECD8;color:#243743}
 }
 </style>
 <!-- Explorer usage analytics: no session replay or custom visitor identifiers. -->
-<style>
-#hx-analytics-footer{max-width:1000px;margin:0 auto;padding:20px 24px 32px;text-align:center;font:12px/1.55 system-ui,sans-serif;color:#52626a;}
-#hx-analytics-footer details{display:inline-block;max-width:650px;text-align:left;}
-#hx-analytics-footer summary{cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:2px;}
-#hx-analytics-footer a{color:#1e4663;}
-#hx-analytics-footer button{font:inherit;padding:5px 9px;border:1px solid #b9b09d;background:transparent;border-radius:4px;color:#1e4663;}
-@media print{#hx-analytics-footer{display:none;}}
-</style>
 <script id="hx-usage-analytics">
 (() => {
   'use strict';
@@ -540,15 +532,6 @@ html,body {background:#F3ECD8;color:#243743}
     if(['csv','svg','r','xlsx','pdf','zip'].includes(ext)) send(getTab(),'download_'+ext,{tab:getTab()});
   };
   function init() {
-    const control=document.getElementById('hx-analytics-choice');
-    const status=document.getElementById('hx-analytics-status');
-    if(control && status) {
-      const disabled=optedOut();
-      control.textContent=disabled?'Enable analytics':'Disable analytics';
-      status.textContent=signal()?'Your browser privacy preference disables analytics.':disabled?'Analytics is disabled in this browser.':'Analytics is enabled unless blocked by your browser.';
-      control.disabled=signal();
-      control.addEventListener('click',()=>{try{localStorage.setItem(pref,disabled?'0':'1');location.reload();}catch{status.textContent='Your browser could not save this preference; you can use its privacy settings instead.';}});
-    }
     document.addEventListener('click', e=>{
       const a=e.target instanceof Element ? e.target.closest('a[href]') : null;
       if (!a || !/^download\b/i.test(a.textContent.trim())) return;
@@ -2009,7 +1992,7 @@ function DashboardContent() {
   };
   const renderCoverage = (rows) => jsxRuntime.jsx(CountyMap, { shapes: shapes, rows: rows, selected: selected, mapMetric: "value",
     maximum: Math.max(1,...rows.map(row=>row.value??0)), choose: changeCounty, open: actions.inspectCoverage, coverage: true,});
-  return jsxRuntime.jsxs('div', { className: "hx", children: [
+  return jsxRuntime.jsxs('div', { className: "hx", "data-hx-active-tab":activeTab, children: [
     activeTab === "research-overview" && jsxRuntime.jsx(ResearchOverview,{actions}),
     activeTab === "markets" && jsxRuntime.jsxs(jsxRuntime.Fragment,{children:[jsxRuntime.jsx(Lead,{title:"Hospice markets",children:"Compare Medicare’s annual provider counts across counties. The county profiles show office locations, and the ZIP pilot looks at where providers reported delivering care."}),
 jsxRuntime.jsx('div',{className:"hx-intro",children:jsxRuntime.jsx(Picker,{label:"Selected county",value:selected,options:countyOptions,onChange:changeCounty})}),
@@ -2226,13 +2209,5 @@ else {
 }
 } catch(error) { status.fail(error,stage); }
 })();</script>
-<footer id="hx-analytics-footer">
-  <details>
-    <summary>Privacy &amp; analytics</summary>
-    <p>This explorer uses Umami Cloud for cookie-free usage statistics, including page views, approximate location, device and browser type, foreground viewing time and download interactions. Umami uses rotating pseudonymous session identifiers; this site does not assign personal IDs or record session replays. Analytics is not required to use the explorer. <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer">Umami privacy policy</a>.</p>
-    <p id="hx-analytics-status" role="status"></p>
-    <button id="hx-analytics-choice" type="button">Disable analytics</button>
-  </details>
-</footer>
 </body>
 </html>
