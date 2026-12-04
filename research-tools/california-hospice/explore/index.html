@@ -462,6 +462,61 @@ html,body {background:#F3ECD8;color:#243743}
   text-align: center !important;
 }
 </style>
+
+<!-- Optional Microsoft Clarity analytics (consent-gated) -->
+<script id="hospice-clarity-analytics">
+(function () {
+  'use strict';
+  if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+  const key = 'hospice-explorer-analytics-v1';
+  let choice = null;
+  try { choice = localStorage.getItem(key); } catch (_) {}
+  const optedOut = navigator.globalPrivacyControl === true;
+  let started = false;
+  function start() {
+    if (started || optedOut || choice !== 'allow') return;
+    started = true;
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "znypwegepb");
+    window.clarity('consentv2', {ad_Storage:'denied', analytics_Storage:'granted'});
+  }
+  function save(value) {
+    choice = value;
+    try { localStorage.setItem(key, value); } catch (_) {}
+  }
+  if (optedOut) save('decline');
+  start();
+  function setup() {
+    const host = document.createElement('div');
+    host.id = 'hospice-analytics-preferences';
+    host.innerHTML = `<style>
+      #hx-analytics-panel{position:fixed;z-index:10000;right:16px;bottom:48px;width:min(390px,calc(100vw - 32px));padding:16px;background:#FAF5E8;color:#203B2F;border:1px solid #b8b3a4;border-radius:10px;box-shadow:0 4px 18px #0002;font:14px/1.5 system-ui,sans-serif;box-sizing:border-box}
+      #hx-analytics-panel[hidden]{display:none!important} #hx-analytics-panel p{margin:0 0 10px} #hx-analytics-panel a{color:#1E4663;text-decoration:underline} #hx-analytics-panel button,#hx-analytics-settings{font:inherit;color:#203B2F;background:#FAF5E8;border:1px solid #aaa596;border-radius:6px;padding:6px 10px;cursor:pointer} #hx-analytics-settings{position:fixed;right:16px;bottom:10px;z-index:9999;font-size:12px} #hx-analytics-panel button:focus-visible,#hx-analytics-settings:focus-visible{outline:2px solid #1E4663;outline-offset:2px} #hx-analytics-panel button:disabled{opacity:.5;cursor:default} @media print{#hospice-analytics-preferences{display:none!important}}
+      </style><button type="button" id="hx-analytics-settings" aria-controls="hx-analytics-panel" aria-expanded="false">Privacy settings</button><section id="hx-analytics-panel" aria-label="Optional website analytics" data-clarity-mask="true" hidden><p><strong>Optional website analytics</strong></p><p>With your permission, Microsoft Clarity records browsing interactions, including clicks, scrolling, session duration, and pseudonymous browser identifiers, to help improve this research tool. Analytics cookies may recognize returning browsers. The explorer works without analytics.</p><p><a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft privacy statement</a></p><p id="hx-analytics-status" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="hx-analytics-decline">Decline</button><button type="button" id="hx-analytics-allow">Allow analytics</button></div></section>`;
+    document.body.appendChild(host);
+    const panel = host.querySelector('#hx-analytics-panel');
+    const settings = host.querySelector('#hx-analytics-settings');
+    const status = host.querySelector('#hx-analytics-status');
+    const allow = host.querySelector('#hx-analytics-allow');
+    function show(open) { panel.hidden = !open; settings.setAttribute('aria-expanded', String(open)); status.textContent = optedOut ? 'Your browser privacy preference is honored. Analytics are off.' : choice === 'allow' ? 'Analytics are enabled.' : choice === 'decline' ? 'Analytics are off.' : ''; }
+    allow.disabled = optedOut;
+    settings.addEventListener('click', () => show(panel.hidden));
+    allow.addEventListener('click', () => { if (optedOut) return; save('allow'); start(); show(false); });
+    host.querySelector('#hx-analytics-decline').addEventListener('click', () => {
+      save('decline');
+      if (started) {
+        try { window.clarity('consentv2', {ad_Storage:'denied', analytics_Storage:'denied'}); } catch (_) {}
+        location.reload();
+      } else show(false);
+    });
+    show(choice === null && !optedOut);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup, {once:true}); else setup();
+})();
+</script>
 </head>
 <body>
 <div id="root" style="min-height:420px"><div data-data-status role="status">Loading dashboard…</div></div>
