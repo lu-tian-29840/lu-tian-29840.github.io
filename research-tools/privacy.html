@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy &amp; analytics | Research Tools</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f8f8f8;color:#24292f;font:16px/1.65 system-ui,sans-serif}main{max-width:680px;margin:60px auto;padding:32px;background:white;border:1px solid #e5e5e5;border-radius:12px}h1{font-size:1.65rem;line-height:1.25}a{color:#245b79}button{font:inherit;color:#245b79;background:white;border:1px solid #a8b2ba;padding:8px 14px;border-radius:6px;cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #245b79;outline-offset:4px}small{color:#52626a}@media(max-width:730px){main{margin:20px 12px;padding:24px}}
+</style>
+</head>
+<body><main>
+<a href="/research-tools/">Research Tools</a>
+<h1>Privacy &amp; analytics</h1>
+<p>This site uses cookie-free analytics to understand usage and improve the explorer.</p>
+<p>The California Hospice Explorer uses Umami to measure page and tab views, estimated viewing time, download interactions, general location, and browser and device information. Umami uses temporary pseudonymous identifiers to estimate visits; the explorer does not assign persistent visitor IDs or record session replays. See <a href="https://umami.is/privacy">Umami's privacy information</a>.</p>
+<h2 style="font-size:1.1rem">Analytics preference</h2>
+<p id="status" role="status" aria-live="polite">Checking your browser settings…</p>
+<button id="choice" type="button" disabled>Disable analytics</button>
+<p><small>Your choice applies to this browser and is saved locally. Global Privacy Control and Do Not Track are respected. Reload any already-open explorer tabs after changing your preference.</small></p>
+<noscript><p>JavaScript is required to save this preference. Analytics also requires JavaScript.</p></noscript>
+<p><a href="/research-tools/california-hospice/explore/?view=1&amp;tab=research-overview">Return to the explorer</a></p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const pref = 'hx-explorer-analytics-disabled';
+  const status = document.getElementById('status');
+  const choice = document.getElementById('choice');
+  const signal = () => navigator.globalPrivacyControl === true || ['1','yes'].includes(String(navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack).toLowerCase());
+  function refresh() {
+    try {
+      const disabled = localStorage.getItem(pref) === '1';
+      choice.textContent = disabled ? 'Enable analytics' : 'Disable analytics';
+      status.textContent = signal() ? 'Analytics is off based on your browser settings.' : disabled ? 'Analytics is off.' : 'Analytics is on.';
+      choice.disabled = signal();
+    } catch { status.textContent = 'Your browser does not allow this preference to be read. You can use its privacy settings instead.'; choice.disabled = true; }
+  }
+  choice.addEventListener('click', () => {
+    try { localStorage.setItem(pref,localStorage.getItem(pref)==='1'?'0':'1'); refresh(); }
+    catch { status.textContent='Your browser could not save this preference. You can use its privacy settings instead.'; }
+  });
+  window.addEventListener('storage', refresh);
+  refresh();
+})();
+</script></body></html>
