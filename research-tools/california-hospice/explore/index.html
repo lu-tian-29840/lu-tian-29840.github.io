@@ -447,6 +447,21 @@ html,body {background:#F3ECD8;color:#243743}
   .hx #research-framework,.hx .hx-overview-about { width:100%; }
 }
 </style>
+<style id="public-explorer-header">
+/* Public-facing explorer: hide authoring controls, center title. */
+#root .dashboard-topbar .dashboard-topbar-mode-controls {
+  display: none !important;
+}
+#root .dashboard-topbar .dashboard-topbar-inner {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#root .dashboard-topbar .dashboard-topbar-copy {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+</style>
 </head>
 <body>
 <div id="root" style="min-height:420px"><div data-data-status role="status">Loading dashboard…</div></div>
