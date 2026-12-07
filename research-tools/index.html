@@ -1,1 +1,40 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="California Hospice Explorer, an independent research resource using public healthcare datasets."><title>Research Tools | Lu Tian</title><link rel="stylesheet" href="research-tools.css"></head><body><header><a class="brand" href="https://lu-tian-29840.github.io/">Lu Tian</a><nav aria-label="Primary"><a href="https://lu-tian-29840.github.io/">About</a><a href="https://lu-tian-29840.github.io/research/">Research</a><a href="index.html" aria-current="page">Research Tools</a><a href="https://lu-tian-29840.github.io/teaching/">Teaching</a><a href="https://lu-tian-29840.github.io/cv/">CV</a></nav></header><main><section class="hero"><div><p class="eyebrow">Research tools</p><h1>California Hospice Explorer</h1><p class="lead">An interactive research resource examining hospice markets, provider organizations, care quality, and transitions to hospice across California.</p><div class="rule" aria-hidden="true"></div><p>The tool brings together public datasets to explore hospice availability, organization, and care patterns across California.</p><div class="actions"><a class="btn primary" href="https://lu-tian-29840.github.io/research-tools/california-hospice/explore/">Launch entire explorer <span aria-hidden="true">→</span></a><a class="btn secondary" href="california-hospice/index.html">About this project</a></div><p class="note">Opens the full interactive explorer with all five tabs.</p></div><figure class="preview"><img src="california-hospice/assets/preview.svg" alt="California county map of published 2025 hospice provider counts, statewide annual counts from 2020 to 2025, and three counties with the largest published counts"><figcaption>Selected analytical data from the explorer. Source: CMS Market Saturation and Utilization, Release 23.</figcaption></figure></section><section class="coverage"><h2>What this tool covers</h2><div class="tiles"><article class="tile"><span class="glyph" aria-hidden="true">⌖</span><div><h3>Hospice markets</h3><p>Examine geographic variation in hospice provider availability and changes over time.</p></div></article><article class="tile"><span class="glyph" aria-hidden="true">▥</span><div><h3>Organizations and care quality</h3><p>Explore provider ownership and compare reported indicators of care quality.</p></div></article><article class="tile"><span class="glyph" aria-hidden="true">⇄</span><div><h3>Transitions to hospice</h3><p>Explore hospital discharges to home and facility hospice across population groups.</p></div></article></div><p class="method">The explorer also documents source datasets, record linkage, measure construction, and analytical limitations.</p></section></main><footer>Lu Tian, PhD · Independent exploratory research using publicly available data. <span aria-hidden="true">·</span> <a href="privacy.html" style="color:inherit;text-underline-offset:2px">Privacy &amp; analytics</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Independent interactive research tools examining healthcare, social factors and population health in California.">
+<title>Research Tools | Lu Tian</title>
+<link rel="stylesheet" href="research-tools.css">
+<style>
+.portfolio-intro{max-width:820px;margin-bottom:34px}
+.portfolio-intro h1{font-size:clamp(36px,4vw,54px);font-style:normal;letter-spacing:-.025em;margin:0 0 12px}
+.portfolio-intro p{margin:0;color:var(--muted);font-size:17px}
+.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.project-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(22px,3vw,36px);border-top:4px solid var(--teal)}
+.project-card.pediatric{border-top-color:#789AAC}
+.project-card h2{font-family:Calibri,'Segoe UI',Arial,sans-serif;font-size:clamp(24px,2.5vw,31px);line-height:1.23;margin:0 0 16px;font-weight:400;color:var(--dark)}
+.project-card.pediatric h2{color:#49677C}
+.project-card p{margin:0 0 18px}
+.project-card ul{padding-left:20px;margin:0 0 25px;color:var(--muted);font-size:15px}
+.project-card li{margin:6px 0}
+.project-card .actions{margin:auto 0 0;padding-top:9px}
+.project-card.pediatric .primary{background:#49677C;border-color:#49677C}
+.project-card.pediatric .primary:hover{background:#36536A}
+.portfolio-method{margin:28px 0 0;color:var(--muted);font-size:14px}
+@media(max-width:750px){.project-grid{grid-template-columns:1fr}.portfolio-intro{margin-bottom:24px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://lu-tian-29840.github.io/">Lu Tian</a><nav aria-label="Primary"><a href="https://lu-tian-29840.github.io/">About</a><a href="https://lu-tian-29840.github.io/research/">Research</a><a href="index.html" aria-current="page">Research Tools</a><a href="https://lu-tian-29840.github.io/teaching/">Teaching</a><a href="https://lu-tian-29840.github.io/cv/">CV</a></nav></header>
+<main>
+<section class="portfolio-intro"><h1>Research Tools</h1><p>Interactive research resources exploring healthcare, social factors and population health using publicly available data.</p></section>
+<div class="project-grid">
+<article class="project-card"><h2>California Hospice Explorer</h2><p>Explore hospice availability, healthcare organizations, care quality and transitions to hospice across California.</p><ul><li>Hospice markets and provider availability</li><li>Organizations and care quality</li><li>Transitions to hospice</li></ul><div class="actions"><a class="btn primary" href="california-hospice/explore/">Launch explorer <span aria-hidden="true">→</span></a><a class="btn secondary" href="california-hospice/index.html">About this project</a></div></article>
+<article class="project-card pediatric"><h2>California Pediatric Care Systems Explorer</h2><p>Explore how community opportunity, healthcare resources and family circumstances relate to care for children in California.</p><ul><li>Care needs and opportunity</li><li>Healthcare resources</li><li>Healthcare use and family care</li></ul><div class="actions"><a class="btn primary" href="california-pediatric-care/explore/">Launch explorer <span aria-hidden="true">→</span></a></div></article>
+</div>
+<p class="portfolio-method">Both explorers document their data sources, methods and analytical limitations.</p>
+</main>
+<footer>Lu Tian, PhD · Independent exploratory research using publicly available data. <span aria-hidden="true">·</span> <a href="privacy.html" style="color:inherit;text-underline-offset:2px">Privacy &amp; analytics</a></footer>
+</body>
+</html>
